@@ -34,7 +34,7 @@ The **current schematic and PCB layout are the source of truth**. An earlier tec
 | --- | --- |
 | ![First inner ground layer](images/pcb-inner-1.png) | ![Second inner ground layer](images/pcb-inner-2.png) |
 
-The signal pairs travel across the center on the outer copper layers, using the through-hole RJ45 contacts for the layer transitions. Meanders help balance the two traces within a pair. Ground stitching vias run near the board edges. The exact physical routing and clearances can be inspected in the [PCB layout PDF](hardware/pcb-layout.pdf) or the [manufacturing archive](hardware/gerber.zip).
+The signal pairs travel across the center on the outer copper layers, with meanders for local length adjustment. The layout also includes through-hole connector contacts and vias. Ground stitching vias run near the board edges. The exact physical routing and clearances can be inspected in the [PCB layout PDF](hardware/pcb-layout.pdf) or the [manufacturing archive](hardware/gerber.zip).
 
 ## Impedance planning
 
