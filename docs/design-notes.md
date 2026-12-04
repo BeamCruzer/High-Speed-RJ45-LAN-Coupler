@@ -14,7 +14,7 @@ The specific shield/tab configuration depends on the actual RJ45 connector; comp
 
 - **Outline:** 54.652 mm × 20.46 mm, read from the board-outline Gerber rectangle.
 - **Layers:** four copper layers in the Gerber package: top, inner 1, inner 2, and bottom.
-- **Signal paths:** paired top/bottom outer-layer traces between U1 and U2, with short serpentine sections for local length compensation. The connector's through-hole contacts provide transitions; the routed signal artwork does not use intermediate signal vias.
+- **Signal paths:** paired top/bottom outer-layer traces between U1 and U2, with short serpentine sections for local length compensation. The artwork contains through-hole connector contacts and vias; inspect the Gerbers to trace any layer transitions.
 - **Reference copper:** inner ground layers and localized copper around the connectors; edge and local ground stitching vias appear in the PCB views.
 - **Ground topology:** the current copper is assigned to GND. Do not reproduce the old isolated chassis pour, discharge bus, 1 MΩ resistor, or 2 kV capacitor from the earlier report.
 
