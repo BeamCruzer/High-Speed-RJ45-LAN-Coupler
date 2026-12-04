@@ -1,42 +1,27 @@
-# Current design notes: High-Speed RJ45 LAN Coupler
+# High-Speed RJ45 LAN Coupler — Design Notes
 
-## Revision authority
+## Circuit
 
-These notes describe the **August 2026 schematic, PCB layout, and Gerber export** in this repository. The July technical report covers an earlier version. Where they differ, use the current schematic and PCB manufacturing files. The older report remains in `technical-report-legacy.pdf` for design history.
+The passive coupler connects U1 to U2 contact-for-contact across all eight Ethernet signal pins. The four routed pairs are labeled `LAN_DA_P/N`, `LAN_DB_P/N`, `LAN_DC_P/N`, and `LAN_DD_P/N` in the [schematic](../hardware/schematic.pdf). RJ45 connector ground pins connect to GND. The schematic contains no resistors, capacitors, magnetics, or active devices.
 
-## Electrical connection
+## PCB geometry and routing
 
-The board is a passive eight-contact RJ45-to-RJ45 interconnect. The current schematic connects U1 and U2 contacts 1–8 directly, preserving four pairs labeled `LAN_DA_P/N`, `LAN_DB_P/N`, `LAN_DC_P/N`, and `LAN_DD_P/N`. Connector ground connections are on a **single GND net**. There is no `CHASSIS_GND` net and no series, parallel, or RC filter between a chassis net and system ground. There are no resistors or capacitors in the current circuit.
+- **Board outline:** 54.652 mm × 20.46 mm, defined by the outline Gerber.
+- **Copper:** four layers, with signal routes on the top and bottom and GND reference copper on the inner layers.
+- **Differential pairs:** routed across the center, with short length-adjustment meanders around the connector breakouts.
+- **Ground copper:** stitched with vias near the edges and around connector mounting regions.
+- **Connectors:** two opposing through-hole RJ45 footprints. Confirm pin assignments, shield tabs, and mechanical fit against the selected connector datasheet.
 
-The specific shield/tab configuration depends on the actual RJ45 connector; compare its mechanical and electrical datasheet with the schematic and footprint before fabrication or assembly.
+The [PCB layout PDF](../hardware/pcb-layout.pdf) shows the four layer views. The [Gerber package](../hardware/gerber.zip) contains the precise copper and drill geometry for manufacturing.
 
-## Board and routing
+## Differential impedance design
 
-- **Outline:** 54.652 mm × 20.46 mm, read from the board-outline Gerber rectangle.
-- **Layers:** four copper layers in the Gerber package: top, inner 1, inner 2, and bottom.
-- **Signal paths:** paired top/bottom outer-layer traces between U1 and U2, with short serpentine sections for local length compensation. The artwork contains through-hole connector contacts and vias; inspect the Gerbers to trace any layer transitions.
-- **Reference copper:** inner ground layers and localized copper around the connectors; edge and local ground stitching vias appear in the PCB views.
-- **Ground topology:** the current copper is assigned to GND. Do not reproduce the old isolated chassis pour, discharge bus, 1 MΩ resistor, or 2 kV capacitor from the earlier report.
+The included [calculator screenshot](../images/impedance-calculator.png) uses a nominal 1.6 mm four-layer stackup with 1 oz outer copper, 0.5 oz inner copper, L2 as the top reference, 8 mil spacing between paired tracks, and 8 mil track-to-copper clearance. For a 100 Ω differential target, the calculator returns 8.02 mil (approximately 0.2037 mm) track width. The exported top Gerber defines a 0.20371 mm aperture among its track apertures.
 
-The exported artwork is the final geometry reference. The PDF renders are useful for inspection, while the Gerbers and Excellon files are the manufacturing inputs.
+These figures describe design inputs. Finished differential impedance and Ethernet data-rate performance require the manufacturer's actual stackup and suitable measurement. Confirm the controlled-impedance specification before ordering; adjust routing if the selected stackup needs a different geometry.
 
-## Impedance calculation and limits
+## Fabrication and inspection
 
-The included JLCPCB calculator screenshot selects a nominal 1.6 mm four-layer stackup, 1 oz outer copper, 0.5 oz inner copper, L2 as the top reference, an 8 mil intra-pair gap, an 8 mil trace-to-copper gap, and a 100 Ω differential target. It returns 8.0200 mil width. The top copper Gerber defines an approximately 0.20371 mm (8.02 mil) aperture. This matches the nominal width, but it does not establish the impedance of every trace segment or any finished PCB.
+`hardware/gerber.zip` contains top, bottom, and two inner copper layers; solder mask and silkscreen layers; the board outline; and plated, non-plated, and via drill files. Import the complete archive into a Gerber viewer to check the outline, layers, hole positions, and mask openings. The provided schematic and layout are PDF exports; no editable EasyEDA project file is included.
 
-The historical report states different inner copper weight and dielectric height values in places, and its assertion of 10G compliance is not substantiated by test data here. Request the manufacturer's actual stackup and controlled-impedance review. If the stackup differs, update the routing widths and clearances before ordering. Connector performance, pair skew, insertion loss, return loss, and crosstalk need appropriate measurement for any claimed data rate.
-
-## Manufacturing package
-
-`hardware/gerber.zip` includes top, bottom, and two inner copper layers, top/bottom solder mask and silkscreen, board outline, plated and non-plated drills, and via drills. Review the full import in a Gerber viewer, including connector hole placement, board size, solder mask openings, and net-related drill assumptions. The archive is not a native EasyEDA editable project; the supplied schematic and layout are PDFs.
-
-## Revision differences from the historical report
-
-| Topic | Current schematic/layout | Historical report |
-| --- | --- | --- |
-| Ground | One common GND net at connector ground pins | Isolated `CHASSIS_GND` and system GND |
-| Filter parts | None | 1 MΩ resistor and 2 kV capacitor bridge |
-| Discharge bus | No separate chassis-ground bus | Chassis-ground discharge bus described |
-| Stackup evidence | Calculator screenshot: 1 oz outer, 0.5 oz inner; manufacturing stackup still to confirm | Describes 1 oz on all layers and conflicting dielectric values |
-
-This comparison concerns the provided design artifacts. It does not claim a fabricated board has passed Ethernet compliance tests.
+After assembly, verify continuity from U1 to U2 on contacts 1–8, inspect for shorts to adjacent pins and GND, and test link negotiation with the intended cables and equipment. Signal integrity compliance requires separate test equipment.
